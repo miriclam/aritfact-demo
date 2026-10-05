@@ -276,7 +276,7 @@
         <!-- Header -->
         <header class="gallery-header">
             <div class="gallery-header__brand">ARtifact</div>
-            <div class="gallery-header__counter" id="counter">1 / 4</div>
+            <div class="gallery-header__counter" id="counter">1 / 6</div>
         </header>
 
         <!-- Main Carousel Stage -->
@@ -286,7 +286,7 @@
             </button>
 
             <div class="carousel-wrapper" id="carouselWrapper">
-                <img id="carouselImg" class="carousel-image" src="IMG_5404.jpg" alt="Экспонат 1">
+                <img id="carouselImg" class="carousel-image" src="marker_0.jpg" alt="Экспонат 1">
             </div>
 
             <button class="nav-btn nav-btn--next" id="nextBtn" aria-label="Следующее изображение">
@@ -296,12 +296,7 @@
 
         <!-- Footer / Indicators -->
         <footer class="gallery-footer">
-            <div class="gallery-dots" id="dotsContainer">
-                <button class="dot active" data-index="0" aria-label="Изображение 1"></button>
-                <button class="dot" data-index="1" aria-label="Изображение 2"></button>
-                <button class="dot" data-index="2" aria-label="Изображение 3"></button>
-                <button class="dot" data-index="3" aria-label="Изображение 4"></button>
-            </div>
+            <div class="gallery-dots" id="dotsContainer"></div>
             <div class="hint">Свайпайте или используйте стрелки на клавиатуре</div>
         </footer>
     </div>
@@ -309,6 +304,8 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             var images = [
+                "marker_0.jpg",
+                "marker_1.jpg",
                 "IMG_5404.jpg",
                 "IMG_5405.jpg",
                 "IMG_5406.jpg",
@@ -318,10 +315,23 @@
             var currentIndex = 0;
             var imgEl = document.getElementById("carouselImg");
             var counterEl = document.getElementById("counter");
-            var dots = document.querySelectorAll(".dot");
             var prevBtn = document.getElementById("prevBtn");
             var nextBtn = document.getElementById("nextBtn");
             var wrapper = document.getElementById("carouselWrapper");
+            var dotsContainer = document.getElementById("dotsContainer");
+
+            // Generate dots dynamically
+            images.forEach(function (_, i) {
+                var dot = document.createElement("button");
+                dot.className = "dot" + (i === 0 ? " active" : "");
+                dot.setAttribute("data-index", i);
+                dot.setAttribute("aria-label", "Изображение " + (i + 1));
+                dot.addEventListener("click", function () {
+                    showImage(i);
+                });
+                dotsContainer.appendChild(dot);
+            });
+            var dots = dotsContainer.querySelectorAll(".dot");
 
             // Preload images
             images.forEach(function (src) {
@@ -360,12 +370,6 @@
                 showImage(currentIndex + 1);
             });
 
-            dots.forEach(function (dot) {
-                dot.addEventListener("click", function () {
-                    var idx = parseInt(this.getAttribute("data-index"), 10);
-                    showImage(idx);
-                });
-            });
 
             // Keyboard navigation
             document.addEventListener("keydown", function (e) {
