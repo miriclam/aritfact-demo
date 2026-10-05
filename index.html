@@ -3,1052 +3,409 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-    <meta name="description" content="Интерактивный экспонат в дополненной реальности.">
-    <title>AR Презентация</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Галерея экспонатов ARtifact">
+    <title>ARtifact — Галерея</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://aframe.io/releases/1.4.2/aframe.min.js" nonce="MTQwNDEyODA1LDE4NzQ1MDEwMA=="></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"
-        nonce="MTQwNDEyODA1LDE4NzQ1MDEwMA=="></script>
-    <style nonce="MTQwNDEyODA1LDE4NzQ1MDEwMA==">
+    <style>
         :root {
             --bg-dark: #0a0a0a;
             --bg-glass: rgba(20, 20, 20, 0.75);
             --text-primary: #ffffff;
             --text-secondary: rgba(255, 255, 255, 0.7);
-            --border-light: rgba(255, 255, 255, 0.1);
-            --border-glow: rgba(255, 255, 255, 0.25);
-            --accent-color: #ffffff;
+            --border-light: rgba(255, 255, 255, 0.12);
+            --border-glow: rgba(255, 255, 255, 0.28);
+            --accent-glow: rgba(255, 255, 255, 0.08);
             --transition-smooth: 400ms cubic-bezier(0.16, 1, 0.3, 1);
-            --transition-fast: 200ms cubic-bezier(0.16, 1, 0.3, 1);
-            --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4);
-            --safe-top: env(safe-area-inset-top);
-            --safe-bottom: env(safe-area-inset-bottom);
-            --safe-left: env(safe-area-inset-left);
-            --safe-right: env(safe-area-inset-right)
+            --transition-fast: 220ms ease;
+            --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
-            padding: 0
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         html,
         body {
             height: 100%;
-            overscroll-behavior: none;
-            -webkit-overflow-scrolling: touch;
-            background-color: var(--bg-dark) !important;
-            color: var(--text-primary) !important;
-        }
-
-        body {
-            font-family: "Inter", system-ui, -apple-system, sans-serif;
-            background: var(--bg-dark) !important;
+            width: 100%;
+            background-color: var(--bg-dark);
             color: var(--text-primary);
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            overflow: hidden;
             -webkit-font-smoothing: antialiased;
-            -webkit-text-size-adjust: 100%
         }
 
-        .ar-page {
+        .gallery-page {
             position: fixed;
             inset: 0;
-            overflow: hidden;
-            background: radial-gradient(circle at 50% 0%, #2a2a2a 0%, var(--bg-dark) 80%);
-            padding-top: var(--safe-top);
-            padding-bottom: var(--safe-bottom);
-            padding-left: var(--safe-left);
-            padding-right: var(--safe-right)
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            background: radial-gradient(circle at 50% 15%, #232323 0%, var(--bg-dark) 85%);
+            padding: calc(1rem + var(--safe-top)) 1.5rem calc(1.5rem + var(--safe-bottom));
         }
 
-        .ar-scene {
-            position: absolute;
-            inset: 0;
-            z-index: 0
-        }
-
-        .ar-scene a-scene {
-            width: 100% !important;
-            height: 100% !important
-        }
-
-        .glass-panel {
-            background: var(--bg-glass);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--border-light);
-            box-shadow: var(--shadow-glass);
-        }
-
-        .ar-header {
-            position: absolute;
-            top: calc(.75rem + var(--safe-top));
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 1.5rem);
-            max-width: 1100px;
-            z-index: 110;
+        /* Glass Header */
+        .gallery-header {
+            width: 100%;
+            max-width: 900px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: .6rem;
-            padding: .5rem .7rem;
-            border-radius: 16px
-        }
-
-        .ar-header__back {
-            display: flex;
-            align-items: center;
-            gap: .4rem;
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: .85rem;
-            font-weight: 400;
-            letter-spacing: 0.02em;
-            padding: .4rem .6rem;
-            border-radius: 10px;
-            transition: all var(--transition-fast);
-            -webkit-tap-highlight-color: transparent
-        }
-
-        .ar-header__back:active {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-primary)
-        }
-
-        .ar-header__brand {
-            display: flex;
-            align-items: center;
-            gap: .5rem;
-            font-family: "Playfair Display", serif;
-            font-style: italic;
-            font-weight: 400;
-            font-size: 1.1rem;
-            color: var(--text-primary)
-        }
-
-        .ar-header__actions {
-            display: flex;
-            align-items: center;
-            gap: .5rem
-        }
-
-        .ar-header__close,
-        .ar-header__sound {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 1px solid var(--border-light);
-            background: rgba(255, 255, 255, 0.03);
-            cursor: pointer;
-            font-size: 1rem;
-            color: var(--text-primary);
-            transition: all var(--transition-fast);
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation
-        }
-
-        .ar-header__sound.muted {
-            color: var(--text-secondary);
-            background: transparent
-        }
-
-        .ar-header__lang-select {
-            padding: .4rem 1.8rem .4rem .8rem;
-            border-radius: 20px;
-            border: 1px solid var(--border-light);
-            background: rgba(255, 255, 255, 0.05);
-            font-family: inherit;
-            font-size: .85rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            cursor: pointer;
-            outline: none;
-            appearance: none;
-            -webkit-appearance: none;
-            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23FFFFFF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right .6rem center;
-            background-size: .7rem;
-            transition: all var(--transition-fast);
-            backdrop-filter: blur(10px);
-            touch-action: manipulation;
-        }
-
-        .ar-header__lang-select:focus {
-            border-color: var(--border-glow)
-        }
-
-        .ar-loading {
-            position: absolute;
-            inset: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--bg-dark);
-        }
-
-        .ar-loading__content {
-            text-align: center;
-            padding: 2rem
-        }
-
-        .ar-loading__spinner {
-            width: 40px;
-            height: 40px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-top-color: var(--text-primary);
-            border-radius: 50%;
-            animation: spin 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-            margin: 0 auto 1.5rem
-        }
-
-        .ar-loading__title {
-            font-family: "Playfair Display", serif;
-            font-size: 1.4rem;
-            font-weight: 400;
-            color: var(--text-primary);
-            margin-bottom: .5rem;
-            letter-spacing: 0.03em
-        }
-
-        .ar-loading__text {
-            color: var(--text-secondary);
-            font-size: .9rem;
-            font-weight: 300
-        }
-
-        .ar-instructions {
-            position: absolute;
-            inset: 0;
-            z-index: 90;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: calc(5rem + var(--safe-top)) 1.25rem calc(1.5rem + var(--safe-bottom));
-            background: var(--bg-dark);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch
-        }
-
-        .ar-instructions__content {
-            padding: 2.5rem 2rem;
-            border-radius: 24px;
-            max-width: 380px;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex-shrink: 0;
-            margin: auto
-        }
-
-        .ar-instructions__icon {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.5rem;
-            border: 1px solid var(--border-glow);
-            color: var(--text-primary);
-            font-size: 1.8rem;
-            background: rgba(255, 255, 255, 0.03)
-        }
-
-        .ar-instructions__title {
-            text-align: center;
-            font-family: "Playfair Display", serif;
-            font-size: 1.6rem;
-            margin-bottom: 1.5rem;
-            line-height: 1.3;
-            font-weight: 400;
-            color: var(--text-primary)
-        }
-
-        .ar-instructions__list {
-            list-style: none;
-            margin-bottom: 2rem;
-            counter-reset: step;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            padding: 0;
-            width: 100%
-        }
-
-        .ar-instructions__list li {
-            padding-left: 3rem;
-            min-height: 32px;
-            position: relative;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            font-size: .95rem;
-            line-height: 1.5;
-            font-weight: 300
-        }
-
-        .ar-instructions__list li::before {
-            content: counter(step);
-            counter-increment: step;
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--border-light);
-            color: var(--text-primary);
-            font-family: "Playfair Display", serif;
-            font-style: italic;
-            font-size: 1rem;
-            flex-shrink: 0
-        }
-
-        .ar-instructions__btn {
-            width: 100%;
-            padding: 1.1rem;
-            border-radius: 16px;
-            border: 1px solid var(--border-glow);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-primary);
-            font-weight: 400;
-            font-size: 1rem;
-            letter-spacing: 0.03em;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: .6rem;
-            transition: all var(--transition-smooth);
-            min-height: 54px;
-            backdrop-filter: blur(10px);
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation
-        }
-
-        .ar-instructions__btn:active {
-            transform: scale(.98);
-            background: rgba(255, 255, 255, 0.1)
-        }
-
-        .ar-error {
-            position: absolute;
-            inset: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-            background: var(--bg-dark)
-        }
-
-        .ar-error__content {
-            padding: 2rem;
-            border-radius: 24px;
-            max-width: 380px;
-            width: 100%;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center
-        }
-
-        .ar-error__icon {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1.5rem;
-            border: 1px solid rgba(255, 100, 100, 0.3);
-            color: #ff6b6b;
-            font-size: 1.8rem;
-            background: rgba(255, 100, 100, 0.05)
-        }
-
-        .ar-error__title {
-            font-family: "Playfair Display", serif;
-            font-size: 1.4rem;
-            font-weight: 400;
-            margin-bottom: .8rem;
-            color: var(--text-primary)
-        }
-
-        .ar-error__text {
-            color: var(--text-secondary);
-            margin-bottom: 1.8rem;
-            line-height: 1.6;
-            font-size: .95rem;
-            font-weight: 300
-        }
-
-        .ar-status {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            bottom: calc(2rem + var(--safe-bottom));
-            z-index: 90;
-            display: flex;
-            gap: .7rem;
-            align-items: center;
-            padding: .7rem 1.2rem;
-            border-radius: 30px;
-            opacity: 0;
-            visibility: hidden;
-            transition: all var(--transition-smooth);
-            max-width: calc(100% - 2.5rem);
-            font-size: .9rem;
-            font-weight: 400;
-            pointer-events: none
-        }
-
-        .ar-status.visible {
-            opacity: 1;
-            visibility: visible
-        }
-
-        .ar-status__indicator {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.5);
-            animation: pulse-dot 2s ease-in-out infinite;
-            flex-shrink: 0
-        }
-
-        .ar-status.found .ar-status__indicator {
-            background: #4ade80;
-            box-shadow: 0 0 10px rgba(74, 222, 128, 0.5)
-        }
-
-        .ar-status__text {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            letter-spacing: 0.02em
-        }
-
-        .ar-toast {
-            position: absolute;
-            top: 5.5rem;
-            left: 50%;
-            transform: translateX(-50%) translateY(-10px);
-            z-index: 200;
-            display: flex;
-            align-items: center;
-            gap: .7rem;
-            padding: .8rem 1.2rem;
-            border-radius: 14px;
-            opacity: 0;
-            visibility: hidden;
-            transition: all var(--transition-smooth);
-            font-size: .9rem;
-            font-weight: 400
-        }
-
-        .ar-toast.visible {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) translateY(0)
-        }
-
-        .ar-toast i {
-            color: var(--text-primary)
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg)
-            }
-        }
-
-        @keyframes pulse-dot {
-
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1)
-            }
-
-            50% {
-                opacity: .4;
-                transform: scale(.8)
-            }
-        }
-
-        @media(max-width:375px) {
-            .ar-instructions {
-                padding-top: calc(4.5rem + var(--safe-top))
-            }
-
-            .ar-instructions__content {
-                padding: 2rem 1.5rem
-            }
-
-            .ar-instructions__title {
-                font-size: 1.4rem
-            }
-
-            .ar-instructions__list li {
-                font-size: .9rem
-            }
-
-            .ar-header {
-                width: calc(100% - 1rem)
-            }
-        }
-
-        @media(prefers-reduced-motion:reduce) {
-            * {
-                animation-duration: .01ms !important;
-                transition-duration: .01ms !important
-            }
-        }
-
-        /* Desktop Gallery Styles */
-        .desktop-gallery {
-            position: fixed;
-            inset: 0;
-            background: var(--bg-dark);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            background: radial-gradient(circle at 50% 0%, #2a2a2a 0%, var(--bg-dark) 80%);
-        }
-        .desktop-header {
-            position: absolute;
-            top: 2rem;
-            padding: 1.5rem 2.5rem;
-            border-radius: 16px;
-            text-align: center;
+            padding: 0.85rem 1.4rem;
+            border-radius: 18px;
             background: var(--bg-glass);
             border: 1px solid var(--border-light);
             backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             box-shadow: var(--shadow-glass);
+            z-index: 10;
         }
-        .desktop-header__brand {
+
+        .gallery-header__brand {
             font-family: "Playfair Display", serif;
-            font-size: 1.8rem;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+            font-weight: 600;
             font-style: italic;
+            letter-spacing: 0.03em;
+            background: linear-gradient(135deg, #ffffff 40%, rgba(255, 255, 255, 0.6) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        .desktop-header p {
+
+        .gallery-header__counter {
+            font-size: 0.9rem;
+            font-weight: 500;
             color: var(--text-secondary);
-            font-size: 1rem;
-            font-weight: 300;
+            padding: 0.35rem 0.8rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            letter-spacing: 0.05em;
         }
-        .gallery-container {
+
+        /* Carousel Main Stage */
+        .gallery-stage {
+            flex: 1;
+            width: 100%;
+            max-width: 1000px;
             display: flex;
             align-items: center;
-            gap: 3rem;
-            max-width: 900px;
-            width: 100%;
             justify-content: center;
-            margin-top: 4rem;
+            gap: 1.5rem;
+            position: relative;
+            padding: 1rem 0;
+            min-height: 0;
         }
-        .gallery-slider {
-            max-width: 400px;
-            width: 100%;
-            height: auto;
-            border-radius: 16px;
+
+        .carousel-wrapper {
+            position: relative;
+            height: 100%;
+            max-height: 68vh;
+            width: auto;
+            max-width: 85vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
             border: 1px solid var(--border-glow);
             background: #000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            touch-action: pan-y pinch-zoom;
         }
-        .marker-image {
-            width: 100%;
-            height: auto;
+
+        .carousel-image {
             display: block;
+            max-height: 68vh;
+            max-width: 85vw;
+            width: auto;
+            height: auto;
             object-fit: contain;
-            transition: opacity var(--transition-fast);
+            transition: opacity var(--transition-fast), transform var(--transition-fast);
+            pointer-events: none;
         }
-        .gallery-nav {
-            width: 60px;
-            height: 60px;
+
+        .carousel-image.fade-out {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+
+        /* Nav Buttons */
+        .nav-btn {
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
             border: 1px solid var(--border-light);
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--bg-glass);
             color: var(--text-primary);
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             cursor: pointer;
-            transition: all var(--transition-fast);
             display: flex;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: all var(--transition-fast);
+            z-index: 5;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
         }
-        .gallery-nav:hover {
+
+        .nav-btn:hover {
             background: rgba(255, 255, 255, 0.15);
-            transform: scale(1.05);
             border-color: var(--border-glow);
+            transform: scale(1.08);
         }
-        .gallery-nav:active {
-            transform: scale(0.95);
+
+        .nav-btn:active {
+            transform: scale(0.94);
         }
-        .gallery-dots {
-            position: absolute;
-            bottom: 3rem;
+
+        /* Gallery Footer / Dots */
+        .gallery-footer {
             display: flex;
-            gap: 1rem;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            z-index: 10;
         }
+
+        .gallery-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 20px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
         .dot {
-            width: 12px;
-            height: 12px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.25);
             cursor: pointer;
             transition: all var(--transition-fast);
+            border: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
         }
+
+        .dot:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
         .dot.active {
             background: var(--text-primary);
-            transform: scale(1.3);
-            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+            width: 26px;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
         }
-        
-        /* Fix for mobile white screen: ensure a-scene background isn't white initially */
-        .ar-scene {
-            background: transparent !important;
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 640px) {
+            .gallery-stage {
+                gap: 0;
+            }
+
+            .carousel-wrapper {
+                max-height: 62vh;
+                max-width: 92vw;
+            }
+
+            .carousel-image {
+                max-height: 62vh;
+                max-width: 92vw;
+            }
+
+            .nav-btn {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 44px;
+                height: 44px;
+                font-size: 1rem;
+            }
+
+            .nav-btn--prev {
+                left: 0.5rem;
+            }
+
+            .nav-btn--next {
+                right: 0.5rem;
+            }
+
+            .nav-btn:hover {
+                transform: translateY(-50%) scale(1.05);
+            }
+
+            .nav-btn:active {
+                transform: translateY(-50%) scale(0.92);
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="ar-page">
-        <header class="ar-header glass-panel">
-            <a href="#" class="ar-header__back" id="backBtn">
-                <i class="fa-solid fa-chevron-left"></i><span>Назад</span>
-            </a>
-            <div class="ar-header__brand">
-                <span>ARtifact</span>
-            </div>
-            <div class="ar-header__actions">
-                <select class="ar-header__lang-select" id="langSelect" aria-label="Язык" style="display:none;"></select>
-                <button class="ar-header__close" id="closeAR" style="display:none;" aria-label="Закрыть">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-                <button class="ar-header__sound" id="soundToggle" aria-label="Звук" aria-pressed="false">
-                    <i class="fa-solid fa-volume-high"></i>
-                </button>
-            </div>
+    <div class="gallery-page">
+        <!-- Header -->
+        <header class="gallery-header">
+            <div class="gallery-header__brand">ARtifact</div>
+            <div class="gallery-header__counter" id="counter">1 / 4</div>
         </header>
 
+        <!-- Main Carousel Stage -->
+        <main class="gallery-stage">
+            <button class="nav-btn nav-btn--prev" id="prevBtn" aria-label="Предыдущее изображение">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
 
-        <div class="ar-scene" id="arSceneContainer"></div>
-
-
-        <div class="ar-loading" id="arLoading" style="display:none;">
-            <div class="ar-loading__content">
-                <div class="ar-loading__spinner"></div>
-                <h2 class="ar-loading__title">Открываем магию</h2>
-                <p class="ar-loading__text">Подготовка камеры...</p>
+            <div class="carousel-wrapper" id="carouselWrapper">
+                <img id="carouselImg" class="carousel-image" src="IMG_5404.jpg" alt="Экспонат 1">
             </div>
-        </div>
 
+            <button class="nav-btn nav-btn--next" id="nextBtn" aria-label="Следующее изображение">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </main>
 
-        <div class="ar-instructions" id="arInstructions">
-            <div class="ar-instructions__content glass-panel">
-                <div class="ar-instructions__icon"><i class="fa-solid fa-camera"></i></div>
-                <h3 class="ar-instructions__title">Как это работает</h3>
-                <ol class="ar-instructions__list">
-                    <li>Разрешите доступ к камере при запросе</li>
-                    <li>Наведите камеру на картину или экспонат</li>
-                    <li>Держите его в кадре, чтобы увидеть видео</li>
-                    <li>Двигайте телефон для настройки фокуса</li>
-                </ol>
-                <button class="ar-instructions__btn" id="startAR">
-                    <span>Начать просмотр</span>
-                </button>
+        <!-- Footer / Indicators -->
+        <footer class="gallery-footer">
+            <div class="gallery-dots" id="dotsContainer">
+                <button class="dot active" data-index="0" aria-label="Изображение 1"></button>
+                <button class="dot" data-index="1" aria-label="Изображение 2"></button>
+                <button class="dot" data-index="2" aria-label="Изображение 3"></button>
+                <button class="dot" data-index="3" aria-label="Изображение 4"></button>
             </div>
-        </div>
-
-
-        <div class="ar-error" id="arError" style="display:none;">
-            <div class="ar-error__content glass-panel">
-                <div class="ar-error__icon"><i class="fa-solid fa-eye-slash"></i></div>
-                <h3 class="ar-error__title">Нет доступа к камере</h3>
-                <p class="ar-error__text" id="arErrorText">Пожалуйста, разрешите доступ к камере в настройках браузера.
-                </p>
-                <button class="ar-instructions__btn" id="retryAR">
-                    <i class="fa-solid fa-rotate-right"></i><span>Попробовать снова</span>
-                </button>
-            </div>
-        </div>
-
-
-        <div class="ar-status glass-panel" id="arStatus">
-            <div class="ar-status__indicator"></div>
-            <span class="ar-status__text" id="arStatusText">Наведите камеру на картину...</span>
-        </div>
-
-
-        <div class="ar-toast glass-panel" id="arToast">
-            <i class="fa-solid fa-rotate fa-spin"></i>
-            <span>Обновление презентации...</span>
-        </div>
+            <div class="hint">Свайпайте или используйте стрелки на клавиатуре</div>
+        </footer>
     </div>
 
-    <!-- Desktop Gallery View -->
-    <div class="desktop-gallery" id="desktopGallery">
-        <div class="desktop-header">
-            <div class="desktop-header__brand">ARtifact Desktop</div>
-            <p>Откройте сайт с телефона и наведите камеру на маркеры</p>
-        </div>
-        <div class="gallery-container">
-            <button id="prevMarker" class="gallery-nav" aria-label="Предыдущий маркер"><i class="fa-solid fa-chevron-left"></i></button>
-            <div class="gallery-slider">
-                <img id="markerImage" src="marker_0.jpg" alt="Marker" class="marker-image">
-            </div>
-            <button id="nextMarker" class="gallery-nav" aria-label="Следующий маркер"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-        <div class="gallery-dots" id="galleryDots">
-            <span class="dot active"></span>
-            <span class="dot"></span>
-        </div>
-    </div>
-
-    <script nonce="MTQwNDEyODA1LDE4NzQ1MDEwMA==">
-        var isMuted = false;
-        var arInitialized = false;
-        var initialVersion = "1784579174";
-        var currentLang = "EN";
-        var currentLangByTarget = {};
-        var activeTargetIndex = null;
-        var playingVideos = {};
-        var targetLangs = { "0": ["KK", "EN"], "1": ["KK"] };
-
-
-        AFRAME.registerComponent('target-handler-0', {
-            init: function () {
-                this.el.addEventListener('targetFound', function () {
-                    document.getElementById('arStatus').classList.add('found');
-                    document.getElementById('arStatusText').textContent = 'Экспонат распознан!';
-                    window.activateTarget(0);
-                });
-                this.el.addEventListener('targetLost', function () {
-                    document.getElementById('arStatus').classList.remove('found');
-                    document.getElementById('arStatusText').textContent = 'Наведите камеру на картину...';
-                    window.deactivateTarget(0);
-                });
-            }
-        });
-        AFRAME.registerComponent('target-handler-1', {
-            init: function () {
-                this.el.addEventListener('targetFound', function () {
-                    document.getElementById('arStatus').classList.add('found');
-                    document.getElementById('arStatusText').textContent = 'Экспонат распознан!';
-                    window.activateTarget(1);
-                });
-                this.el.addEventListener('targetLost', function () {
-                    document.getElementById('arStatus').classList.remove('found');
-                    document.getElementById('arStatusText').textContent = 'Наведите камеру на картину...';
-                    window.deactivateTarget(1);
-                });
-            }
-        });
-
-
+    <script>
         document.addEventListener("DOMContentLoaded", function () {
-            var container = document.getElementById("arSceneContainer");
-            var loading = document.getElementById("arLoading");
-            var instruct = document.getElementById("arInstructions");
-            var errBox = document.getElementById("arError");
-            var errText = document.getElementById("arErrorText");
-            var status = document.getElementById("arStatus");
-            var soundBtn = document.getElementById("soundToggle");
-            var closeBtn = document.getElementById("closeAR");
-            var startBtn = document.getElementById("startAR");
-            var retryBtn = document.getElementById("retryAR");
-            var langSelect = document.getElementById("langSelect");
+            var images = [
+                "IMG_5404.jpg",
+                "IMG_5405.jpg",
+                "IMG_5406.jpg",
+                "IMG_5407.jpg"
+            ];
 
+            var currentIndex = 0;
+            var imgEl = document.getElementById("carouselImg");
+            var counterEl = document.getElementById("counter");
+            var dots = document.querySelectorAll(".dot");
+            var prevBtn = document.getElementById("prevBtn");
+            var nextBtn = document.getElementById("nextBtn");
+            var wrapper = document.getElementById("carouselWrapper");
 
-            function updateSoundButton() {
-                soundBtn.classList.toggle("muted", isMuted);
-                soundBtn.setAttribute("aria-pressed", String(isMuted));
-                var icon = soundBtn.querySelector("i");
-                if (icon) icon.className = isMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
-            }
+            // Preload images
+            images.forEach(function (src) {
+                var img = new Image();
+                img.src = src;
+            });
 
+            function showImage(index) {
+                if (index < 0) {
+                    index = images.length - 1;
+                } else if (index >= images.length) {
+                    index = 0;
+                }
+                currentIndex = index;
 
-            function playVideo(vid) {
-                if (!vid) return;
-                vid.muted = isMuted;
-                var promise = vid.play();
-                if (promise && promise.catch) {
-                    promise.catch(function () {
-                        if (!isMuted) {
-                            isMuted = true;
-                            updateSoundButton();
-                            vid.muted = true;
-                            vid.play().catch(function () { });
-                        }
+                imgEl.classList.add("fade-out");
+
+                setTimeout(function () {
+                    imgEl.src = images[currentIndex];
+                    imgEl.alt = "Экспонат " + (currentIndex + 1);
+                    counterEl.textContent = (currentIndex + 1) + " / " + images.length;
+
+                    dots.forEach(function (dot, i) {
+                        dot.classList.toggle("active", i === currentIndex);
                     });
-                }
+
+                    imgEl.classList.remove("fade-out");
+                }, 180);
             }
 
+            prevBtn.addEventListener("click", function () {
+                showImage(currentIndex - 1);
+            });
 
-            function pauseTargetVideo(idx) {
-                var key = String(idx);
-                var vid = playingVideos[key];
-                if (vid) {
-                    try { vid.pause(); } catch (e) { }
-                    delete playingVideos[key];
-                }
-            }
+            nextBtn.addEventListener("click", function () {
+                showImage(currentIndex + 1);
+            });
 
-
-            function fillLanguageSelect(idx, selectedLang) {
-                if (!langSelect) return;
-                var availableLangs = targetLangs[idx] || [];
-                langSelect.innerHTML = "";
-                availableLangs.forEach(function (lang) {
-                    var option = document.createElement("option");
-                    option.value = lang;
-                    option.textContent = lang;
-                    option.selected = lang === selectedLang;
-                    langSelect.appendChild(option);
+            dots.forEach(function (dot) {
+                dot.addEventListener("click", function () {
+                    var idx = parseInt(this.getAttribute("data-index"), 10);
+                    showImage(idx);
                 });
-                langSelect.value = selectedLang;
-                langSelect.style.display = availableLangs.length > 1 ? "block" : "none";
-            }
+            });
 
-
-            window.activateTarget = function (idx) {
-                var key = String(idx);
-                var availableLangs = targetLangs[key] || targetLangs[idx] || [];
-                if (!availableLangs.length) return;
-                activeTargetIndex = key;
-                var selectedLang = currentLangByTarget[key] || currentLang;
-                if (availableLangs.indexOf(selectedLang) === -1) selectedLang = availableLangs[0];
-                currentLangByTarget[key] = selectedLang;
-                currentLang = selectedLang;
-                fillLanguageSelect(key, selectedLang);
-                pauseTargetVideo(key);
-                var vid = document.getElementById("ar-video-" + key + "-" + selectedLang);
-                var plane = document.getElementById("ar-plane-" + key);
-                if (vid && plane) {
-                    plane.setAttribute("src", "#ar-video-" + key + "-" + selectedLang);
-                    playingVideos[key] = vid;
-                    playVideo(vid);
+            // Keyboard navigation
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "ArrowLeft") {
+                    showImage(currentIndex - 1);
+                } else if (e.key === "ArrowRight") {
+                    showImage(currentIndex + 1);
                 }
-            };
+            });
 
+            // Touch / Swipe support
+            var touchStartX = 0;
+            var touchEndX = 0;
+            var touchStartY = 0;
+            var touchEndY = 0;
 
-            window.deactivateTarget = function (idx) {
-                var key = String(idx);
-                pauseTargetVideo(key);
-                if (activeTargetIndex === key) {
-                    activeTargetIndex = null;
-                    if (langSelect) langSelect.style.display = "none";
-                }
-            };
+            wrapper.addEventListener("touchstart", function (e) {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
 
+            wrapper.addEventListener("touchend", function (e) {
+                touchEndX = e.changedTouches[0].screenX;
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
 
-            function showError(msg) {
-                loading.style.display = "none";
-                instruct.style.display = "none";
-                errText.textContent = msg;
-                errBox.style.display = "flex";
-                arInitialized = false;
-            }
+            function handleSwipe() {
+                var deltaX = touchEndX - touchStartX;
+                var deltaY = touchEndY - touchStartY;
 
-
-            function startAR() {
-                if (arInitialized) return;
-                arInitialized = true;
-                instruct.style.display = "none";
-                loading.style.display = "flex";
-
-
-                try {
-                    container.innerHTML = `<a-scene mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiError: no; uiScanning: no" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" loading-screen="enabled: false" embedded renderer="alpha: true; antialias: false; precision: mediump; colorManagement: true;"><a-assets timeout="3000"><video id="ar-video-0-KK" src="./video_0_KK.mp4" preload="metadata" loop playsinline webkit-playsinline crossorigin="anonymous" muted></video><video id="ar-video-0-EN" src="./video_0_EN.mp4" preload="metadata" loop playsinline webkit-playsinline crossorigin="anonymous" muted></video><video id="ar-video-1-KK" src="./video_1_KK.mp4" preload="metadata" loop playsinline webkit-playsinline crossorigin="anonymous" muted></video></a-assets><a-camera position="0 0 0" look-controls="enabled: false"></a-camera><a-entity mindar-image-target="targetIndex: 0" target-handler-0><a-plane id="ar-plane-0" src="#ar-video-0-EN" position="0 0 0.05" width="1" height="1.3333" material="shader: flat; side: double; transparent: true"></a-plane></a-entity><a-entity mindar-image-target="targetIndex: 1" target-handler-1><a-plane id="ar-plane-1" src="#ar-video-1-KK" position="0 0 0.05" width="1" height="1.2121" material="shader: flat; side: double; transparent: true"></a-plane></a-entity></a-scene>`;
-
-
-                    var scene = container.querySelector("a-scene");
-
-
-                    scene.addEventListener("loaded", function () {
-                        container.querySelectorAll("video").forEach(function (v) {
-                            v.muted = true;
-                            v.play().then(function () { v.pause(); v.currentTime = 0; }).catch(function () { });
-                        });
-                    });
-
-
-                    scene.addEventListener("arReady", function () {
-                        loading.style.display = "none";
-                        status.classList.add("visible");
-                        closeBtn.style.display = "flex";
-                    });
-
-
-                    scene.addEventListener("arError", function (e) {
-                        console.error("MindAR error:", e);
-                        showError("Нет доступа к камере. Пожалуйста, разрешите доступ в браузере.");
-                    });
-
-
-                    setTimeout(function () {
-                        if (loading.style.display !== "none") {
-                            loading.style.display = "none";
-                            status.classList.add("visible");
-                            closeBtn.style.display = "flex";
-                        }
-                    }, 7000);
-
-
-                } catch (err) {
-                    console.error(err);
-                    showError("Произошла техническая ошибка: " + err.message);
-                }
-            }
-
-
-            function stopAR() {
-                container.querySelectorAll("video").forEach(function (v) {
-                    try { v.pause(); v.currentTime = 0; } catch (e) { }
-                });
-                document.querySelectorAll("video").forEach(function (v) {
-                    if (v.srcObject) {
-                        v.srcObject.getTracks().forEach(function (t) { t.stop(); });
-                        v.srcObject = null;
+                // Make sure horizontal swipe exceeds threshold and is greater than vertical motion
+                if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                    if (deltaX < 0) {
+                        showImage(currentIndex + 1);
+                    } else {
+                        showImage(currentIndex - 1);
                     }
-                });
-                container.innerHTML = "";
-                arInitialized = false;
-                status.classList.remove("visible", "found");
-                closeBtn.style.display = "none";
-                instruct.style.display = "flex";
-            }
-
-
-            function toggleSound() {
-                isMuted = !isMuted;
-                container.querySelectorAll("video").forEach(function (v) { v.muted = isMuted; });
-                soundBtn.classList.toggle("muted", isMuted);
-                soundBtn.setAttribute("aria-pressed", String(isMuted));
-                var icon = soundBtn.querySelector("i");
-                if (icon) icon.className = isMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
-            }
-
-
-            if (langSelect) {
-                langSelect.addEventListener("change", function (e) {
-                    var newLang = e.target.value;
-                    if (newLang === currentLang) return;
-
-
-                    Object.keys(playingVideos).forEach(function (idx) {
-                        var oldVid = playingVideos[idx];
-                        if (oldVid) {
-                            oldVid.pause();
-                        }
-                        var newVid = document.getElementById("ar-video-" + idx + "-" + newLang);
-                        if (newVid) {
-                            var plane = document.getElementById("ar-plane-" + idx);
-                            if (plane) {
-                                plane.setAttribute("src", "#ar-video-" + idx + "-" + newLang);
-                            }
-                            newVid.muted = isMuted;
-                            newVid.currentTime = 0;
-                            newVid.play().catch(function () { });
-                            playingVideos[idx] = newVid;
-                        }
-                    });
-                    currentLang = newLang;
-                });
-            }
-
-
-            var backBtn = document.getElementById("backBtn");
-            backBtn.addEventListener("click", function (e) {
-                e.preventDefault();
-                if (arInitialized) { stopAR(); } else { instruct.style.display = "flex"; errBox.style.display = "none"; }
-            });
-            startBtn.addEventListener("click", startAR);
-            closeBtn.addEventListener("click", stopAR);
-            soundBtn.addEventListener("click", toggleSound);
-            retryBtn.addEventListener("click", function () {
-                errBox.style.display = "none";
-                instruct.style.display = "flex";
-                arInitialized = false;
-                startAR(); // Automatically retry on mobile instead of just showing instructions
-            });
-            window.addEventListener("pagehide", stopAR);
-
-            // Device Detection & Routing
-            var isDesktop = !(/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 2));
-            var desktopGallery = document.getElementById("desktopGallery");
-            var arPage = document.querySelector(".ar-page");
-
-            if (isDesktop) {
-                // Show desktop gallery
-                arPage.style.display = "none";
-                desktopGallery.style.display = "flex";
-                
-                var markers = ["marker_0.jpg", "marker_1.jpg"];
-                var currentMarkerIdx = 0;
-                var imgEl = document.getElementById("markerImage");
-                var dots = document.querySelectorAll(".dot");
-                
-                function updateMarker(idx) {
-                    currentMarkerIdx = idx;
-                    imgEl.style.opacity = 0;
-                    setTimeout(function() {
-                        imgEl.src = markers[currentMarkerIdx];
-                        imgEl.style.opacity = 1;
-                        dots.forEach(function(d, i) {
-                            d.classList.toggle("active", i === currentMarkerIdx);
-                        });
-                    }, 200);
                 }
-
-                document.getElementById("prevMarker").addEventListener("click", function() {
-                    updateMarker((currentMarkerIdx - 1 + markers.length) % markers.length);
-                });
-                document.getElementById("nextMarker").addEventListener("click", function() {
-                    updateMarker((currentMarkerIdx + 1) % markers.length);
-                });
-                dots.forEach(function(dot, idx) {
-                    dot.addEventListener("click", function() {
-                        updateMarker(idx);
-                    });
-                });
-            } else {
-                // Show AR page and auto-start on mobile
-                desktopGallery.style.display = "none";
-                arPage.style.display = "block";
-                
-                // Add a small delay so the browser can paint the dark UI first
-                setTimeout(function() {
-                    startAR();
-                }, 100);
             }
-
         });
     </script>
 </body>
